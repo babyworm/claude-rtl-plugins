@@ -1,216 +1,384 @@
-# Claude Plugins
+# Claude RTL Plugins
 
-A monorepo for Claude Code plugins and skills development.
+Claude Code를 위한 RTL(Register Transfer Level) 개발 플러그인 모음입니다.
+SystemVerilog/Verilog LSP 지원을 통해 하드웨어 설계 코드에 대한 고급 코드 인텔리전스를 제공합니다.
 
-## Overview
+## 🎯 Overview
 
-This repository contains various plugins and tools designed to enhance Claude Code's capabilities. The first project is **slang-lsp-claude**, a SystemVerilog Language Server Protocol (LSP) integration that brings advanced code intelligence to SystemVerilog development.
+이 저장소는 Claude Code에서 SystemVerilog/Verilog를 위한 **두 가지 LSP 통합 방식**을 제공합니다:
 
-## Packages
+| 방식 | 패키지 | 설명 |
+|------|--------|------|
+| **네이티브 LSP 플러그인** | `systemverilog-lsp` | Claude Code의 네이티브 LSP 기능 활용 |
+| **MCP 서버** | `slang-lsp-claude` | MCP 도구로 LSP 기능 노출 |
 
-| Package | Description | Status |
-|---------|-------------|--------|
-| [@claude-plugins/shared](./packages/shared) | Shared utilities, types, and logging | Stable |
-| [@claude-plugins/slang-lsp-claude](./packages/slang-lsp-claude) | SystemVerilog LSP for Claude Code via MCP | Stable |
+---
 
-## Quick Start
+## 📦 빠른 시작
 
-### Prerequisites
-
-- Node.js 18 or higher
-- pnpm 9 or higher
-- slang-server (for SystemVerilog LSP functionality)
-
-### Installation
+### Step 1: 저장소 클론 및 빌드
 
 ```bash
-# Clone the repository
-git clone https://github.com/user/claude-plugins.git
-cd claude-plugins
+# 저장소 클론
+git clone https://github.com/babyworm/claude-rtl-plugins.git
+cd claude-rtl-plugins
 
-# Install dependencies
+# pnpm 설치 (없는 경우)
+npm install -g pnpm
+
+# 의존성 설치 및 빌드
 pnpm install
-
-# Build all packages
 pnpm build
 ```
 
-### Development
+### Step 2: SystemVerilog LSP 서버 설치
+
+세 가지 LSP 서버 중 하나를 선택하여 설치합니다:
+
+#### Option A: svls (권장 - 가장 쉬움)
 
 ```bash
-# Run tests
-pnpm test
+# Rust가 필요합니다
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source ~/.cargo/env
 
-# Lint code
-pnpm lint
+# svls 설치
+cargo install svls
 
-# Format code
-pnpm format
+# 설치 확인
+svls --version
 ```
 
-## Project Structure
-
-```
-claude-plugins/
-├── packages/
-│   ├── shared/
-│   │   ├── src/
-│   │   │   ├── types/         # Shared TypeScript types
-│   │   │   ├── logger/        # Logging utilities
-│   │   │   └── utils/         # Common utility functions
-│   │   └── package.json
-│   └── slang-lsp-claude/
-│       ├── src/
-│       │   ├── index.ts       # Entry point
-│       │   ├── server/        # MCP server implementation
-│       │   │   └── tools/     # MCP tool handlers
-│       │   ├── lsp-client/    # LSP client for slang-server
-│       │   └── config/        # Configuration management
-│       ├── tests/             # Test suite
-│       └── package.json
-├── docs/                      # Documentation
-├── scripts/                   # Build and utility scripts
-└── package.json
-```
-
-## Key Features
-
-### slang-lsp-claude
-
-**SystemVerilog LSP for Claude Code**
-
-Provides comprehensive SystemVerilog language support through MCP tools:
-
-- **sv_diagnostics** - Real-time error and warning checking
-- **sv_hover** - Symbol information on hover
-- **sv_definition** - Navigate to symbol definitions
-- **sv_references** - Find all symbol references
-- **sv_completion** - Code completion suggestions
-- **sv_symbols** - Workspace symbol search
-
-## Documentation
-
-- [Getting Started Guide](./docs/getting-started.md) - Installation and setup instructions
-- [Architecture Documentation](./docs/architecture.md) - System design and data flow
-- [CLAUDE.md](./CLAUDE.md) - Claude Code configuration and development guidelines
-
-## Development Workflows
-
-### Adding a New Tool
-
-1. Create a new file in `packages/slang-lsp-claude/src/server/tools/`
-2. Define the tool with input schema using Zod
-3. Implement the tool handler function
-4. Export and register the tool in `src/server/index.ts`
-
-Example:
-```typescript
-// src/server/tools/my-tool.ts
-import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-
-const InputSchema = z.object({
-  param: z.string().describe('Parameter description'),
-});
-
-export function registerMyTool(server: McpServer, lspClient: SlangLSPClient, logger: Logger): void {
-  server.tool('my_tool', 'Tool description', InputSchema.shape, async (input) => {
-    // Implementation
-    return { result: 'value' };
-  });
-}
-```
-
-### Running Tests
+#### Option B: slang-server (가장 정확함)
 
 ```bash
-# Run all tests
-pnpm test
+# 스크립트로 설치
+./scripts/install-lsp.sh slang
 
-# Run tests for a specific package
-pnpm -C packages/slang-lsp-claude test
-
-# Run tests in watch mode
-pnpm test -- --watch
-
-# Run tests with coverage
-pnpm test -- --coverage
+# 또는 수동 설치
+# https://hudson-trading.github.io/slang-server/ 에서 다운로드
 ```
 
-### Code Quality
+#### Option C: Verible (대규모 프로젝트용)
 
 ```bash
-# Run ESLint
-pnpm lint
+# 스크립트로 설치
+./scripts/install-lsp.sh verible
 
-# Fix linting issues
-pnpm lint -- --fix
-
-# Format code with Prettier
-pnpm format
+# 설치 확인
+verible-verilog-ls --version
 ```
 
-## Configuration
+#### 설치 확인
 
-### slang-lsp-claude Configuration
+```bash
+# 모든 LSP 서버 상태 확인
+./scripts/install-lsp.sh check
+```
 
-Create a `.slang-lsp.json` file in your project root:
+---
+
+## 🔌 Claude Code에 설치하기
+
+### 방법 1: 네이티브 LSP 플러그인 (권장)
+
+Claude Code의 내장 LSP 지원을 활용하는 방식입니다.
+
+#### Step 1: 플러그인 디렉토리에 복사
+
+```bash
+# Claude Code 플러그인 디렉토리 생성 (없는 경우)
+mkdir -p ~/.claude/plugins/local
+
+# systemverilog-lsp 플러그인 복사
+cp -r packages/systemverilog-lsp ~/.claude/plugins/local/
+```
+
+#### Step 2: Claude Code 재시작
+
+```bash
+# Claude Code 종료 후 재시작
+# 또는 새 터미널에서
+claude
+```
+
+#### Step 3: 동작 확인
+
+Claude Code에서 `.sv` 또는 `.v` 파일을 열면 LSP 기능이 자동으로 활성화됩니다.
+
+```bash
+# 테스트용 파일 생성
+cat > test.sv << 'EOF'
+module counter (
+  input  logic clk,
+  input  logic rst_n,
+  output logic [7:0] count
+);
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+      count <= 8'b0;
+    else
+      count <= count + 1;
+  end
+endmodule
+EOF
+
+# Claude Code에서 열기
+claude test.sv
+```
+
+---
+
+### 방법 2: oh-my-claudecode 패치 (OMC 사용자용)
+
+oh-my-claudecode를 사용하는 경우, 기존 LSP 인프라에 SystemVerilog를 추가할 수 있습니다.
+
+#### Step 1: oh-my-claudecode 설치 확인
+
+```bash
+# OMC 설치 경로 확인
+ls ~/.claude/plugins/marketplaces/omc
+```
+
+#### Step 2: 패치 적용
+
+```bash
+# 패치 스크립트 실행
+./packages/slang-lsp-claude/scripts/patch-omc.sh
+```
+
+#### Step 3: 확인
+
+패치가 적용되면 oh-my-claudecode의 LSP 도구들이 SystemVerilog 파일에서도 작동합니다:
+
+- `lsp_diagnostics` - 에러/경고 확인
+- `lsp_hover` - 심볼 정보
+- `lsp_goto_definition` - 정의로 이동
+- `lsp_find_references` - 참조 찾기
+
+---
+
+### 방법 3: MCP 서버로 사용
+
+MCP(Model Context Protocol)를 통해 LSP 기능을 도구로 노출하는 방식입니다.
+
+#### Step 1: MCP 서버 설정
+
+Claude Code 설정 파일에 MCP 서버를 추가합니다:
+
+**~/.claude/settings.json** (또는 프로젝트의 **.claude/settings.json**):
 
 ```json
 {
-  "serverPath": "/path/to/slang-server",
-  "rootUri": "file:///path/to/workspace",
-  "project": {
-    "includePaths": ["./include", "./src"],
-    "defines": {
-      "SYNTHESIS": "1",
-      "SIMULATION": "1"
-    },
-    "sources": ["**/*.sv", "**/*.svh"]
-  },
-  "lsp": {
-    "diagnosticSeverity": "warning",
-    "maxCompletionItems": 50
+  "mcpServers": {
+    "slang-lsp": {
+      "command": "node",
+      "args": ["/path/to/claude-rtl-plugins/packages/slang-lsp-claude/dist/index.js"],
+      "env": {}
+    }
   }
 }
 ```
 
-**Configuration Options:**
+> ⚠️ `/path/to/claude-rtl-plugins`를 실제 경로로 변경하세요.
 
-- `serverPath` - Path to slang-server binary (defaults to system PATH)
-- `rootUri` - Workspace root URI (defaults to current working directory)
-- `project.includePaths` - List of include directories for compilation
-- `project.defines` - Preprocessor defines as key-value pairs
-- `project.sources` - Glob patterns for source files to include
-- `lsp.diagnosticSeverity` - Minimum diagnostic level to report
-- `lsp.maxCompletionItems` - Maximum completion suggestions
+#### Step 2: 절대 경로 확인
 
-## Contributing
+```bash
+# 절대 경로 출력
+echo "$(pwd)/packages/slang-lsp-claude/dist/index.js"
+```
 
-We welcome contributions! Please follow these guidelines:
+#### Step 3: Claude Code 재시작
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/my-feature`)
-3. Make your changes and add tests
-4. Run `pnpm lint` and `pnpm format` to ensure code quality
-5. Run `pnpm test` to verify tests pass
-6. Commit with clear, descriptive messages
-7. Push to your fork and submit a pull request
+```bash
+claude
+```
 
-## License
+#### Step 4: MCP 도구 확인
 
-MIT - See LICENSE file for details
+Claude Code에서 다음 도구들을 사용할 수 있습니다:
 
-## Support
+| 도구 | 설명 | 예시 |
+|------|------|------|
+| `sv_diagnostics` | 파일 진단 | `sv_diagnostics uri="file:///path/to/file.sv"` |
+| `sv_hover` | 심볼 정보 | `sv_hover uri="..." line=10 character=5` |
+| `sv_definition` | 정의 위치 | `sv_definition uri="..." line=10 character=5` |
+| `sv_references` | 참조 찾기 | `sv_references uri="..." line=10 character=5` |
+| `sv_completion` | 자동완성 | `sv_completion uri="..." line=10 character=5` |
+| `sv_symbols` | 심볼 검색 | `sv_symbols query="counter"` |
 
-For issues, questions, or feature requests:
+---
 
-1. Check [existing issues](https://github.com/user/claude-plugins/issues)
-2. Review [documentation](./docs/)
-3. Create a new issue with detailed information
+## 📁 프로젝트 설정
 
-## Related Projects
+SystemVerilog 프로젝트의 설정을 커스터마이즈하려면 프로젝트 루트에 설정 파일을 생성합니다.
 
-- [slang](https://github.com/MikePopoloski/slang) - SystemVerilog language tools
-- [slang-server](https://hudson-trading.github.io/slang-server/) - SystemVerilog LSP server
-- [Claude Code](https://claude.com/claude-code) - Claude's code editor and assistant
+### .slang-lsp.json
+
+```json
+{
+  "serverPath": "/usr/local/bin/svls",
+  "project": {
+    "includePaths": [
+      "./include",
+      "./src",
+      "./rtl"
+    ],
+    "defines": {
+      "SYNTHESIS": "1",
+      "FPGA_TARGET": "XILINX"
+    },
+    "sources": [
+      "**/*.sv",
+      "**/*.svh",
+      "**/*.v",
+      "**/*.vh"
+    ]
+  },
+  "lsp": {
+    "diagnosticSeverity": "warning",
+    "maxCompletionItems": 100
+  }
+}
+```
+
+### 설정 옵션
+
+| 옵션 | 설명 | 기본값 |
+|------|------|--------|
+| `serverPath` | LSP 서버 바이너리 경로 | 자동 감지 |
+| `project.includePaths` | include 디렉토리 | `[]` |
+| `project.defines` | 전처리기 정의 | `{}` |
+| `project.sources` | 소스 파일 패턴 | `["**/*.sv", "**/*.svh"]` |
+| `lsp.diagnosticSeverity` | 최소 진단 레벨 | `"warning"` |
+| `lsp.maxCompletionItems` | 최대 자동완성 항목 | `100` |
+
+---
+
+## 🔧 문제 해결
+
+### LSP가 작동하지 않는 경우
+
+1. **LSP 서버 설치 확인**
+   ```bash
+   ./scripts/install-lsp.sh check
+   ```
+
+2. **PATH 확인**
+   ```bash
+   which svls
+   # 또는
+   which slang-server
+   ```
+
+3. **수동 테스트**
+   ```bash
+   # svls 테스트
+   echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | svls
+   ```
+
+### MCP 서버가 연결되지 않는 경우
+
+1. **빌드 확인**
+   ```bash
+   pnpm build
+   ls packages/slang-lsp-claude/dist/index.js
+   ```
+
+2. **수동 실행 테스트**
+   ```bash
+   node packages/slang-lsp-claude/dist/index.js
+   # Ctrl+C로 종료
+   ```
+
+3. **설정 경로 확인**
+   - settings.json의 경로가 절대 경로인지 확인
+   - 따옴표와 이스케이프 문자 확인
+
+### 진단이 표시되지 않는 경우
+
+1. **include 경로 확인**
+   - `.slang-lsp.json`에 올바른 include 경로가 설정되어 있는지 확인
+
+2. **파일 확장자 확인**
+   - `.sv`, `.svh`, `.v`, `.vh` 확장자인지 확인
+
+---
+
+## 📊 패키지 구조
+
+```
+claude-rtl-plugins/
+├── packages/
+│   ├── shared/                    # 공유 유틸리티
+│   │   └── src/
+│   │       ├── types/             # LSP 타입 정의
+│   │       ├── utils/             # 유틸리티 함수
+│   │       └── logger/            # 로깅 시스템
+│   │
+│   ├── systemverilog-lsp/         # 🔌 네이티브 LSP 플러그인
+│   │   ├── .claude-plugin/
+│   │   │   └── plugin.json        # 플러그인 메타데이터
+│   │   ├── .lsp.json              # LSP 서버 설정
+│   │   └── README.md
+│   │
+│   └── slang-lsp-claude/          # 🔧 MCP 서버
+│       ├── src/
+│       │   ├── server/            # MCP 서버 구현
+│       │   │   └── tools/         # 6개 MCP 도구
+│       │   ├── lsp-client/        # LSP 클라이언트
+│       │   └── config/            # 설정 관리
+│       ├── patches/               # OMC 패치 파일
+│       └── scripts/               # 유틸리티 스크립트
+│
+├── scripts/
+│   ├── install-lsp.sh             # LSP 서버 설치 스크립트
+│   └── patch-omc.sh               # OMC 패치 스크립트
+│
+├── docs/
+│   ├── getting-started.md
+│   └── architecture.md
+│
+└── README.md
+```
+
+---
+
+## 🛠️ 개발
+
+### 빌드
+
+```bash
+pnpm install
+pnpm build
+```
+
+### 테스트
+
+```bash
+pnpm test
+```
+
+### 린트
+
+```bash
+pnpm lint
+pnpm format
+```
+
+---
+
+## 📚 관련 프로젝트
+
+- [slang](https://github.com/MikePopoloski/slang) - SystemVerilog 컴파일러/파서
+- [slang-server](https://hudson-trading.github.io/slang-server/) - Slang 기반 LSP
+- [svls](https://github.com/dalance/svls) - Rust로 작성된 SystemVerilog LSP
+- [Verible](https://github.com/chipsalliance/verible) - Google/CHIPS Alliance의 SV 도구
+- [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) - Claude Code 확장 플러그인
+
+---
+
+## 📄 License
+
+MIT
