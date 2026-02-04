@@ -1,0 +1,41 @@
+{
+  "systemverilog-svls": {
+    "name": "SystemVerilog Language Server (svls)",
+    "command": "svls",
+    "args": [],
+    "extensionToLanguage": {
+      ".sv": "systemverilog",
+      ".svh": "systemverilog",
+      ".v": "verilog",
+      ".vh": "verilog"
+    },
+    "initializationOptions": {},
+    "settings": {}
+  },
+  "systemverilog-slang": {
+    "name": "Slang Server (SystemVerilog)",
+    "command": "slang-server",
+    "args": ["--stdio"],
+    "extensionToLanguage": {
+      ".sv": "systemverilog",
+      ".svh": "systemverilog",
+      ".v": "verilog",
+      ".vh": "verilog"
+    },
+    "initializationOptions": {},
+    "settings": {}
+  },
+  "systemverilog-verible": {
+    "name": "Verible Verilog Language Server",
+    "command": "verible-verilog-ls",
+    "args": [],
+    "extensionToLanguage": {
+      ".sv": "systemverilog",
+      ".svh": "systemverilog",
+      ".v": "verilog",
+      ".vh": "verilog"
+    },
+    "initializationOptions": {},
+    "settings": {}
+  }
+}

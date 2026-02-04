@@ -1,0 +1,12 @@
+{
+  "name": "@claude-plugins/systemverilog-lsp",
+  "version": "1.0.0",
+  "description": "SystemVerilog/Verilog LSP for Claude Code",
+  "keywords": ["systemverilog", "verilog", "lsp", "claude-code"],
+  "author": "Claude RTL Plugins",
+  "license": "MIT",
+  "scripts": {
+    "install-svls": "cargo install svls",
+    "check-lsp": "which svls || which slang-server || which verible-verilog-ls || echo 'No SystemVerilog LSP found'"
+  }
+}

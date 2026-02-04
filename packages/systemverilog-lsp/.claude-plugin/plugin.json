@@ -1,0 +1,9 @@
+{
+  "name": "systemverilog-lsp",
+  "version": "1.0.0",
+  "description": "SystemVerilog/Verilog language server integration for Claude Code",
+  "author": "Claude RTL Plugins",
+  "repository": "https://github.com/babyworm/claude-rtl-plugins",
+  "keywords": ["systemverilog", "verilog", "lsp", "hdl", "rtl", "svls", "slang"],
+  "lspServers": "./.lsp.json"
+}

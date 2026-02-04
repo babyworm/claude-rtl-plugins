@@ -1,0 +1,38 @@
+--- a/src/tools/lsp/servers.ts
++++ b/src/tools/lsp/servers.ts
+@@ -133,6 +133,22 @@ export const LSP_SERVERS: Record<string, LspServerConfig> = {
+     args: ['-lsp'],
+     extensions: ['.cs'],
+     installHint: 'dotnet tool install -g omnisharp'
++  },
++  systemverilog: {
++    name: 'SystemVerilog Language Server (svls)',
++    command: 'svls',
++    args: [],
++    extensions: ['.sv', '.svh', '.v', '.vh'],
++    installHint: 'cargo install svls (or download from https://github.com/dalance/svls)'
++  },
++  slang: {
++    name: 'Slang Server (SystemVerilog)',
++    command: 'slang-server',
++    args: ['--stdio'],
++    extensions: ['.sv', '.svh', '.v', '.vh'],
++    installHint: 'Download from https://hudson-trading.github.io/slang-server/ or build from source'
+   }
+ };
+
+@@ -215,7 +231,17 @@ export function getServerForLanguage(language: string): LspServerConfig | null {
+     'csharp': 'csharp',
+     'c#': 'csharp',
+-    'cs': 'csharp'
++    'cs': 'csharp',
++    'systemverilog': 'systemverilog',
++    'sv': 'systemverilog',
++    'svh': 'systemverilog',
++    'verilog': 'systemverilog',
++    'v': 'systemverilog',
++    'vh': 'systemverilog',
++    'slang': 'slang'
+   };
+
+   const serverName = languageMap[language.toLowerCase()];

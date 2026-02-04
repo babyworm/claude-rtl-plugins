@@ -8,7 +8,11 @@
     "test": "pnpm -r test",
     "lint": "eslint packages --ext .ts,.tsx",
     "format": "prettier --write \"packages/**/*.ts\"",
-    "clean": "pnpm -r clean"
+    "clean": "pnpm -r clean",
+    "install:svls": "./scripts/install-lsp.sh svls",
+    "install:slang": "./scripts/install-lsp.sh slang",
+    "install:verible": "./scripts/install-lsp.sh verible",
+    "check:lsp": "./scripts/install-lsp.sh check"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^7.0.0",
