@@ -2,6 +2,50 @@
 
 This is the claude-plugins monorepo for developing Claude Code plugins and MCP servers. The project provides a scalable foundation for building SystemVerilog language tools and other Claude Code integrations.
 
+## SystemVerilog LSP Setup (For Claude)
+
+> **이 섹션은 Claude가 SystemVerilog 프로젝트에서 LSP 기능을 활용할 수 있도록 자동 설치를 안내합니다.**
+
+### 사용자가 "SystemVerilog LSP 설치해줘"라고 요청하면:
+
+1. **먼저 설치 여부 확인:**
+   ```bash
+   which verible-verilog-ls || which slang-server || which svls
+   ```
+
+2. **설치되어 있지 않으면 Verible 설치 (권장):**
+   ```bash
+   # 설치 스크립트 실행
+   ./scripts/install-lsp.sh verible
+
+   # 또는 수동 설치 (GitHub에서 binary 다운로드)
+   # https://github.com/chipsalliance/verible/releases 에서 플랫폼에 맞는 파일 다운로드
+   ```
+
+3. **Claude Code에 MCP 서버 등록 (선택):**
+   - `~/.claude/settings.json` 또는 프로젝트의 `.claude/settings.json`에 추가:
+   ```json
+   {
+     "mcpServers": {
+       "slang-lsp": {
+         "command": "node",
+         "args": ["<project-root>/packages/slang-lsp-claude/dist/index.js"]
+       }
+     }
+   }
+   ```
+
+4. **상세 설치 가이드:** [`README.md`](./README.md)의 "📦 빠른 시작" 섹션 참조
+
+### LSP 서버 선택 기준:
+| 서버 | 언제 선택 |
+|------|----------|
+| **Verible** | 빠른 설치 필요, 대부분의 경우 (binary 다운로드) |
+| **slang-server** | IEEE 1800-2017 완전 준수 필요 (소스 빌드, CMake 필요) |
+| **svls** | Rust toolchain이 이미 설치된 경우 |
+
+---
+
 ## Project Overview
 
 The monorepo consists of two main packages:

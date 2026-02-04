@@ -12,9 +12,31 @@ SystemVerilog/Verilog LSP 지원을 통해 하드웨어 설계 코드에 대한 
 | **네이티브 LSP 플러그인** | `systemverilog-lsp` | Claude Code의 네이티브 LSP 기능 활용 |
 | **MCP 서버** | `slang-lsp-claude` | MCP 도구로 LSP 기능 노출 |
 
+### LSP 서버 비교
+
+| 서버 | 설치 방식 | 특징 | 권장 대상 |
+|------|----------|------|----------|
+| **Verible** (권장) | Binary 다운로드 | 별도 toolchain 불필요, Google/CHIPS 지원 | 대부분의 사용자 |
+| **slang-server** | 소스 빌드 (CMake 필요) | IEEE 1800-2017 완전 준수, 가장 정확 | 정확성이 중요한 경우 |
+| **svls** | cargo install | 가볍고 빠름 | Rust 사용자 |
+
 ---
 
 ## 📦 빠른 시작
+
+### 💡 Claude에게 설치 요청하기
+
+Claude Code에서 다음과 같이 요청하면 자동으로 설치를 진행합니다:
+
+```
+"SystemVerilog LSP 설치해줘"
+"이 README 보고 verible 설치해줘"
+"./scripts/install-lsp.sh 실행해서 LSP 설치해줘"
+```
+
+> Claude는 `CLAUDE.md`의 설치 지침을 참고하여 자동으로 설치 과정을 수행합니다.
+
+---
 
 ### Step 1: 저장소 클론 및 빌드
 
@@ -35,7 +57,37 @@ pnpm build
 
 세 가지 LSP 서버 중 하나를 선택하여 설치합니다:
 
-#### Option A: svls (권장 - 가장 쉬움)
+#### Option A: Verible (권장 - Pre-built binary)
+
+별도 toolchain 없이 binary만 다운로드하면 됩니다.
+
+```bash
+# 스크립트로 자동 설치 (GitHub에서 binary 다운로드)
+./scripts/install-lsp.sh verible
+
+# 설치 확인
+verible-verilog-ls --version
+```
+
+> 💡 이미 설치되어 있다면 이 단계를 건너뛰세요: `which verible-verilog-ls`
+
+#### Option B: slang-server (가장 정확함)
+
+IEEE 1800-2017 완전 준수. **CMake가 필요합니다** (최신 버전은 pre-built binary 미제공).
+
+```bash
+# CMake 설치 확인
+cmake --version
+
+# 스크립트로 설치 (소스에서 빌드)
+./scripts/install-lsp.sh slang
+```
+
+> ⚠️ 빌드에 시간이 소요됩니다. 빠른 설치가 필요하면 Verible을 권장합니다.
+
+#### Option C: svls (Rust 사용자용)
+
+Rust toolchain이 있는 경우 가장 간단합니다.
 
 ```bash
 # Rust가 필요합니다
@@ -47,26 +99,6 @@ cargo install svls
 
 # 설치 확인
 svls --version
-```
-
-#### Option B: slang-server (가장 정확함)
-
-```bash
-# 스크립트로 설치
-./scripts/install-lsp.sh slang
-
-# 또는 수동 설치
-# https://hudson-trading.github.io/slang-server/ 에서 다운로드
-```
-
-#### Option C: Verible (대규모 프로젝트용)
-
-```bash
-# 스크립트로 설치
-./scripts/install-lsp.sh verible
-
-# 설치 확인
-verible-verilog-ls --version
 ```
 
 #### 설치 확인

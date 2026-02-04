@@ -44,53 +44,9 @@ install_svls() {
 
 install_slang_server() {
   print_info "Installing slang-server..."
+  print_info "Note: slang v3.0+ does not provide pre-built binaries. Building from source..."
 
-  PLATFORM=$(detect_platform)
-
-  # Get latest release from GitHub
-  RELEASE_URL="https://api.github.com/repos/MikePopoloski/slang/releases/latest"
-
-  case "$PLATFORM" in
-    linux-x64)
-      ASSET_PATTERN="slang-linux-x64"
-      ;;
-    darwin-x64|darwin-arm64)
-      ASSET_PATTERN="slang-macos"
-      ;;
-    *)
-      print_error "Unsupported platform: $PLATFORM"
-      print_info "Please build from source: https://github.com/MikePopoloski/slang"
-      exit 1
-      ;;
-  esac
-
-  print_info "Downloading slang for $PLATFORM..."
-
-  DOWNLOAD_URL=$(curl -s "$RELEASE_URL" | grep -o "https://.*${ASSET_PATTERN}.*\.tar\.gz" | head -1)
-
-  if [ -z "$DOWNLOAD_URL" ]; then
-    print_warn "Could not find pre-built binary. Trying to build from source..."
-    install_slang_from_source
-    return
-  fi
-
-  TMP_DIR=$(mktemp -d)
-  cd "$TMP_DIR"
-
-  curl -L -o slang.tar.gz "$DOWNLOAD_URL"
-  tar -xzf slang.tar.gz
-
-  mkdir -p "$INSTALL_DIR"
-
-  # Find and copy binaries
-  find . -name "slang" -type f -executable -exec cp {} "$INSTALL_DIR/" \;
-  find . -name "slang-server" -type f -executable -exec cp {} "$INSTALL_DIR/" \; 2>/dev/null || true
-
-  cd -
-  rm -rf "$TMP_DIR"
-
-  print_info "slang installed to $INSTALL_DIR"
-  print_info "Make sure $INSTALL_DIR is in your PATH"
+  install_slang_from_source
 }
 
 install_slang_from_source() {
