@@ -1,0 +1,15 @@
+{
+  "name": "slang-lsp-claude",
+  "version": "0.0.1",
+  "description": "SystemVerilog LSP integration for Claude Code using slang",
+  "author": "Claude Plugins",
+  "repository": "https://github.com/user/claude-plugins",
+  "keywords": ["systemverilog", "lsp", "slang", "verilog", "hdl"],
+  "mcpServers": {
+    "slang-lsp": {
+      "command": "node",
+      "args": ["${pluginDir}/dist/index.js"],
+      "env": {}
+    }
+  }
+}
